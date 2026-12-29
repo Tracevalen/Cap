@@ -1,5 +1,5 @@
 // Fait marcher l'appli hors ligne. Le réseau d'abord, la copie locale sinon.
-const CACHE = 'cap-v3';
+const CACHE = 'cap-v4';
 const FILES = ['./', 'app.js', 'fonts.css', 'manifest.webmanifest', 'fonts/unbounded.woff2', 'fonts/figtree.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cap-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
