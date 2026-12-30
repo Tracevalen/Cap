@@ -1,5 +1,5 @@
 // Chaque version est téléchargée en entier avant de servir : jamais de mélange entre deux versions.
-const V = 8, CACHE = 'cap-v' + V;
+const V = 9, CACHE = 'cap-v' + V;
 const CODE = ['app.js', 'pacte.js', 'fonts.css'].map(f => f + '?v=' + V);
 const FILES = [...CODE, 'manifest.webmanifest', 'fonts/unbounded.woff2', 'fonts/figtree.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {

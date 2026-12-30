@@ -1,4 +1,4 @@
-const VER=8;
+const VER=9;
 // Cap : tout est calculé en centimes et stocké sur l'appareil uniquement.
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KEY='cap-db',DR=window.CapAndroid;
