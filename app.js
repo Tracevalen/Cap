@@ -1,3 +1,4 @@
+const VER=8;
 // Cap : tout est calculé en centimes et stocké sur l'appareil uniquement.
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KEY='cap-db',DR=window.CapAndroid;
@@ -133,7 +134,7 @@ let crP=null;function renderV(G){const t=today(),a=isl(G.l),p=(G.mi-floor(G.l))/
  const nI=Array.from({length:G.l},(_,i)=>i+1).filter(l=>!S.isl?.[l]).length;$('v-hint').textContent=nI?`${pl(nI,'trésor')} à ouvrir : touche ${nI>1?'les îles qui portent':'l’île qui porte'} un coffre.`:!S.bot?.[t]?'Une bouteille flotte près de ton bateau.':'Touche une île pour revoir son histoire.'}
 let bad=null;
 
-function render(){const t=today(),C=calc();if(C&&!C.late){S.bud??={};S.bud[t]={b:C.day,e:Object.keys(C.P.env||{})}}const G=game();
+function render(){if(typeof PX!=='undefined'&&$('pac-b'))$('pac-b').innerHTML=pactBox();const t=today(),C=calc();if(C&&!C.late){S.bud??={};S.bud[t]={b:C.day,e:Object.keys(C.P.env||{})}}const G=game();
  $('rank').firstElementChild.textContent=rk(G.l);
  if(C){$('h-l').textContent=C.late?'Ta paie est arrivée ?':C.deb?'Tu es à découvert de':C.rest>=0?'Aujourd’hui, tu peux dépenser':'Aujourd’hui, tu as dépassé de';const db=C.deb&&!C.late;$('h-n').textContent=E0(db?C.deb:C.late?Math.max(0,C.rest):Math.abs(C.rest));$('h-s').textContent=db?`Paie dans ${pl(C.days,'jour')}`:C.rest<0?`Pas grave : demain, ce sera ${E0(Math.max(0,C.left)/Math.max(1,C.days-1))} par jour.`:`${E0(C.now)} dépensés`;$('h-b').style.width=(db?100:C.day?Math.min(100,C.now/C.day*100):C.now?100:0)+'%';$('h-b').parentElement.classList.toggle('w',db||C.rest<0);$('b-mon').innerHTML=`${dot('paie','paie')}<span><small>${C.left<0?(-C.left>C.deb?'Après loyer et courses':'Mon argent, à découvert'):'Pour vivre jusqu’à la paie'}</small><b>${E0(C.left)}</b><small>${C.late?'Période terminée':pl(C.days,'jour')+' à tenir'}</small></span><em>Modifier</em>`}
  $('j-wk').innerHTML=[6,5,4,3,2,1,0].map(i=>{const k=add(t,-i),l=logged(k);return `<button data-jd="${k}" class="${S.zero[k]?'z':l?'y':''}${i?'':' t'}" aria-label="${dl(k)}, ${S.zero[k]?'rien dépensé':l?'noté':'pas noté'}"><small>${'DLMMJVS'[dt(k).getDay()]}</small><i>${S.zero[k]?'0':l?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></svg>':dt(k).getDate()}</i></button>`}).join('');
@@ -251,7 +252,8 @@ $('fv').onsubmit=e=>{e.preventDefault();const v=preV();if(!v||!v.a)return toast(
 // réglages
 $('r-b').onchange=()=>{const a=num($('r-b').value||0);if(a!=null){S.set.base=a;save()}};$('r-j').onchange=()=>{S.set.day=Math.max(1,Math.min(31,+$('r-j').value||31));save()};$('r-n').onchange=()=>{S.set.nuit=[...new Set($('r-n').value.trim().split(/\s+/).map(num).filter(Boolean))].slice(0,5);save()};
 $('n-on').onchange=e=>{S.set.notif=e.target.checked;save();if(S.set.notif&&!DR.allowed())DR.ask()};$('n-h').onchange=e=>{if(e.target.value){S.set.at=e.target.value;save()}};
-function load(txt){const o=JSON.parse(txt),n=x=>Number.isSafeInteger(x)&&x>=0,D=x=>/^\d{4}-\d\d-\d\d$/.test(x),I=x=>/^[\w-]{1,40}$/.test(x);if(o.app!=='cap')throw 0;const s={...structuredClone(EMPTY),...o.data};s.set={...EMPTY.set,...o.data.set};
+const pOk=p=>p==null||typeof p==='object'&&['goal','why','name'].every(k=>typeof p[k]==='string'&&p[k].length<=200)&&/^\d{4}-\d\d-\d\d$/.test(p.date)&&Array.isArray(p.eng)&&p.eng.every(Number.isInteger)&&Number.isInteger(p.trap);
+function load(txt){const o=JSON.parse(txt),n=x=>Number.isSafeInteger(x)&&x>=0,D=x=>/^\d{4}-\d\d-\d\d$/.test(x),I=x=>/^[\w-]{1,40}$/.test(x);if(o.app!=='cap'||!pOk(o.data?.pact))throw 0;const s={...structuredClone(EMPTY),...o.data};s.set={...EMPTY.set,...o.data.set};
  if(![s.tx,s.ch,s.de,s.pay,s.wish,s.log,s.inc,s.liv,s.set.nuit,s.set.owned||[]].every(Array.isArray)||!s.tx.every(x=>I(x.id)&&D(x.d)&&n(x.a))||!s.ch.every(x=>I(x.id)&&n(x.a)&&'ms'.includes(x.p))||!s.de.every(x=>I(x.id)&&n(x.bal)&&n(x.init)&&n(x.pm)&&x.r>=0&&x.r<=30)||!s.pay.every(x=>D(x.d)&&D(x.end)&&Number.isSafeInteger(x.live)&&Array.isArray(x.todo)&&Array.isArray(x.chg))||!s.wish.every(x=>I(x.id)&&n(x.a)&&D(x.until))||!s.set.nuit.every(n)||!s.liv.every(x=>I(x.id)&&n(x.bal)&&n(x.max)&&x.r>=0&&x.r<=20)||!s.inc.every(x=>I(x.id)&&D(x.d)&&Number.isSafeInteger(x.a))||!n(s.res)||!n(s.set.base)||!n(s.set.extra)||!n(s.set.goal)||!['taux','petite'].includes(s.set.mode)||!/^\d\d:\d\d$/.test(s.set.at)||s.start&&!(D(s.start.d)&&D(s.start.end)&&Number.isSafeInteger(s.start.live)))throw 0;return fixRes(s)}
 $('k-c').onclick=async()=>{const x=JSON.stringify({app:'cap',data:S});try{await navigator.clipboard.writeText(x);toast('Données copiées')}catch{$('k-t').value=x;$('k-t').select();toast('Copie le texte affiché')}};
 $('k-i').onclick=()=>{let s;try{s=load($('k-t').value)}catch{return toast('Ce texte n’est pas une sauvegarde Cap')}const old=S;S=s;bad=null;$('k-t').value='';save();toast('Importé',()=>{S=old;bad=null;save()});if(!S.start&&!S.pay.length)ob(2)};
@@ -269,5 +271,9 @@ addEventListener('hashchange',route);if(!history.state)history.replaceState({n:1
 new MutationObserver(()=>{if(dlg()&&!history.state?.g){history.pushState({g:1},'');guard=true}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('popstate',e=>{if(!e.state){history.replaceState({n:1},'');guard=false;return}const o=dlg(),w=guard;guard=!!e.state.g;if(o){if(o.id!=='ob')o.close()}else if(w||guard)history.back()});
 document.addEventListener('visibilitychange',()=>document.hidden||render());navigator.storage?.persist?.();
-route();render();if(!S.start&&!S.pay.length)ob(0);
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+route();render();const pAuto=()=>{if((S.start||S.pay.length)&&!S.pact&&!S.pactL&&typeof PX!=='undefined')PX.open()};if(!S.start&&!S.pay.length)ob(0);else pAuto();$('ob').addEventListener('close',()=>setTimeout(pAuto,300));
+// mises à jour : cherchées à chaque retour dans l'appli, appliquées dès qu'aucune fenêtre n'est ouverte
+if($('ver'))$('ver').textContent='Version '+VER;
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const sw=navigator.serviceWorker;let had=!!sw.controller,neu=false;const go=()=>{if(neu&&!document.querySelector('dialog[open]')){neu=false;location.reload()}};
+ sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{})));
+ sw.addEventListener('controllerchange',()=>{if(!had)return had=true;neu=true;go()});document.addEventListener('close',()=>setTimeout(go,1500),true)}
